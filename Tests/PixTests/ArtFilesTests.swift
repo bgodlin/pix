@@ -178,7 +178,7 @@ func invalidSkinHatSheetsUseClassic(size: (Int, Int)) throws {
         let mug = try #require(layer("mugGone", of: view))
         let plant = try #require(layer("thirstyPlant", of: view))
         let caption = try #require(layer("captionIcon", of: view))
-        for (drawing, name) in [(strips[0], "room-desk"), (strips[1], "room-window"),
+        for (drawing, name) in [(strips[0], "room-desk"),
                                 (body, "pix-walk"), (face, "pix-face"), (mug, "mug-gone"),
                                 (plant, "plant-thirsty"), (cloud, "cloud"), (caption, "emotes")] {
             let image = try #require(drawing.contents) as! CGImage

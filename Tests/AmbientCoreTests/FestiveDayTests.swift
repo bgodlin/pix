@@ -91,7 +91,7 @@ func onAnOccasionDayAfterTheTourTheFestiveFidgetsJoinTheSpotsUsualOnes(spot: Spo
     }
 }
 
-@Test(arguments: [(0.0, 0), (0.5, 1), (0.99, 2)])
+@Test(arguments: [(0.0, 0), (0.3, 1), (0.6, 2), (0.9, 3)])
 func admiringWalksToAPlacedPerchOnPixsStripAndBack(roll: Double, perch: Int) {
     // Choices at the desk at noon: refill, stretch, lookaround, celebrate, spin, admire.
     var routine = Routine(timeZone: utc, random: Dice([0.5, 0.9, roll]).roll, saved: toured)

@@ -35,9 +35,11 @@ func playErrand(_ routine: inout Routine, at time: Date) {
     #expect(routine.handle(.wake, at: at(12, 1)) == .errand(.waterPlant(deskPlant)))
     playErrand(&routine, at: at(12, 1))
     #expect(routine.props(at: at(12, 1)).thirstyPlants == [otherDeskPlant, windowPlant])
-    #expect(routine.handle(.wake, at: routine.nextWake!) == .errand(.waterPlant(otherDeskPlant)))
+    #expect(routine.handle(.wake, at: routine.nextWake!) == .errand(.waterPlant(windowPlant)))  // the next nearest to the desk
     playErrand(&routine, at: at(12, 3))
-    #expect(routine.props(at: at(12, 3)).thirstyPlants == [windowPlant])  // not on the desk's strip: left for the window
+    #expect(routine.props(at: at(12, 3)).thirstyPlants == [otherDeskPlant])
+    #expect(routine.handle(.wake, at: routine.nextWake!) == .errand(.waterPlant(otherDeskPlant)))
+    playErrand(&routine, at: at(12, 5))
     guard case .fidget? = routine.handle(.wake, at: routine.nextWake!) else { Issue.record("no ordinary Fidget"); return }
 }
 
@@ -82,19 +84,18 @@ func pixDoesNotLeaveTheCallOrTheCouchToTendThePlants(spot: Spot, fidget: Routine
     #expect(routine.handle(.wake, at: routine.nextWake!) == .fidget(.spin))
 }
 
-// MARK: - Only its own strip
+// MARK: - One Room: every plant is reachable
 
-@Test func atTheDeskPixIgnoresAThirstyPlantInTheWindow() {
+@Test func atTheDeskPixWalksToAThirstyPlantAtTheWindow() {
     var routine = tending(at: .desk, garden: thirstyGarden([windowPlant]))
-    let step = routine.handle(.wake, at: at(12, 1))
-    if case .errand(.waterPlant)? = step { Issue.record("crossed the Room to water") }
+    #expect(routine.handle(.wake, at: at(12, 1)) == .errand(.waterPlant(windowPlant)))
 }
 
-@Test func atTheWindowPixIgnoresThirstyPlantsOnTheDesk() {
+@Test func atTheWindowPixWalksToTheNearestThirstyPlantAtTheDesk() {
     var routine = tending(at: .window, garden: thirstyGarden([deskPlant, otherDeskPlant]))
-    routine.handle(.wake, at: at(12, 1))
+    routine.handle(.wake, at: at(12, 1))  // mid-walk to the left end: the Fidget waits
     let step = routine.handle(.finished, at: at(12, 1))  // the Stroll's first walk ends
-    if case .errand(.waterPlant)? = step { Issue.record("crossed the Room to water") }
+    #expect(step == .errand(.waterPlant(deskPlant)))  // the nearer of the two to the stroll's left end
 }
 
 // MARK: - The window plant

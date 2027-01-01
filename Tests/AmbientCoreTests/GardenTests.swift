@@ -2,9 +2,9 @@ import Foundation
 import Testing
 import AmbientCore
 
-let deskPlant = Plant(strip: "desk", x: 404)
-let otherDeskPlant = Plant(strip: "desk", x: 730)
-let windowPlant = Plant(strip: "window", x: 678)
+let deskPlant = Plant(strip: "desk", x: 252)
+let otherDeskPlant = Plant(strip: "desk", x: 790)
+let windowPlant = Plant(strip: "desk", x: 700)
 let allPlants = [deskPlant, otherDeskPlant, windowPlant]
 
 @Test func aFreshGardenStartsWithEveryPlantWatered() {

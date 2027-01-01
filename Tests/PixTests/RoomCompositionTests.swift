@@ -114,7 +114,7 @@ private final class RoomExecution {
     #expect(execution.composition.step == .stroll(to: .left) && execution.composition.fps == 10)
     let waits = execution.tickerWaits, from = execution.composition.pix.position.x
     var ticks = 0
-    while waits.clock < 30 {
+    while waits.clock < 10 {  // the Stroll is 95 points: at 6 pt/s it is still walking after 10 s
         waits.fire()
         ticks += 1
     }
@@ -410,10 +410,10 @@ func atTheOtherSpotsTheRestingBodyTheTVAndTheRecordAreNoCoreAnimationLoops(at sp
     execution.time += 30
     let wake = try #require(execution.wakes.last)
     wake()
-    let plant = Plant(strip: "desk", x: 404)
+    let plant = Plant(strip: "desk", x: 252)
     #expect(execution.composition.step == .errand(.waterPlant(plant)))
     try execution.finish() // Arrive at the plant: from the desk, on its right, facing it.
-    #expect(execution.composition.pix.position.x == 424)
+    #expect(execution.composition.pix.position.x == 272)
     #expect(CATransform3DEqualToTransform(execution.composition.pix.transform, facingLeft))
     #expect(execution.saves.isEmpty)
     try execution.finish() // Water it.

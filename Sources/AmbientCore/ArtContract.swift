@@ -6,44 +6,44 @@ import CoreGraphics
 public enum Art {
     public static let height = 30
 
-    // MARK: Room — strips laid out left to right: room-<strip>.png, stripWidth × height
+    // MARK: Room — one strip holding the whole Room: room-<strip>.png, stripWidth × height
 
     public static let stripWidth = 1004  // the whole Touch Bar on a 13" M1 (the Control Strip is hidden while Pix shows)
-    public static let strips = ["desk", "window"]
+    public static let strips = ["desk"]  // one Room strip: the whole Room is in view, so it never scrolls
     /// Rows from the bottom where Pix's feet rest.
     public static let floor = 3
 
-    // MARK: Spots — the strip each one is on, and Pix's center there. Several Spots can share a strip;
-    // the Room scrolls only when Pix walks to another strip.
+    // MARK: Spots — the strip each one is on, and Pix's center there. Every Spot shares the one strip.
 
     public static func spot(_ spot: Spot) -> (strip: String, x: Int) {
         switch spot {
         case .desk: ("desk", seatX)
         case .call: ("desk", seatX)  // the same seat, headset on
         case .couch: ("desk", Int(couch.midX))
-        case .musicCorner: ("desk", 804)  // just left of the record cabinet, close enough to reach the turntable
-        case .window: ("window", (wanderFrom + wanderTo) / 2)
+        case .musicCorner: ("desk", Int(cabinet.minX) - 6)  // just left of the record cabinet, close enough to reach the turntable
+        case .window: ("desk", (wanderFrom + wanderTo) / 2)
         }
     }
 
-    // Desk strip
-    public static let seatX = 492  // Pix's center while sitting at the desk
-    public static let monitors = [CGRect(x: 510, y: 5, width: 26, height: 14), CGRect(x: 542, y: 5, width: 26, height: 14)]
-    public static let mug = CGRect(x: 574, y: 15, width: 4, height: 4)
-    public static let lamp = CGRect(x: 656, y: 1, width: 14, height: 3)  // the shade; it casts light once Pix switches it on
-    public static let couch = CGRect(x: 170, y: 15, width: 44, height: 12)  // stands on the floor
+    // The Room, left to right: bookcase, couch, shelf, print, plant, desk, window, plant, coffee machine, lamp, plant,
+    // cabinet, cushion, books
+    public static let seatX = 306  // Pix's center while sitting at the desk
+    public static let monitors = [CGRect(x: 324, y: 5, width: 26, height: 14), CGRect(x: 356, y: 5, width: 26, height: 14)]
+    public static let mug = CGRect(x: 388, y: 15, width: 4, height: 4)
+    public static let lamp = CGRect(x: 756, y: 1, width: 14, height: 3)  // the shade; it casts light once Pix switches it on
+    public static let couch = CGRect(x: 78, y: 15, width: 44, height: 12)  // stands on the floor
     public static let couchSeat = 4  // rows from the couch's top to the top of its seat cushion
     public static let lampSwitch = 6  // the switch is on the pole, this far into the shade
     public static let plant = CGSize(width: 12, height: 19)
     public static let wateringReach = 14  // Pix holds the can out front: it stands this far from a plant's middle
-    public static let coffeeMachine = CGRect(x: 618, y: 8, width: 14, height: 19)  // on the floor, spout on its left
+    public static let coffeeMachine = CGRect(x: 726, y: 8, width: 14, height: 19)  // on the floor, spout on its left
     public static let pourReach = 5  // Pix holds the mug out front: it stands this far left of the machine's edge
-    public static let cabinet = CGRect(x: 810, y: 12, width: 40, height: 15)  // the record cabinet, on the floor
-    public static let turntable = CGRect(x: 816, y: 15, width: 12, height: 1)  // the record's surface; it spins while music plays
+    public static let cabinet = CGRect(x: 820, y: 12, width: 40, height: 15)  // the record cabinet, on the floor
+    public static let turntable = CGRect(x: 826, y: 15, width: 12, height: 1)  // the record's surface; it spins while music plays
 
-    // Window strip
-    public static let windowPane = CGRect(x: 382, y: 3, width: 240, height: 18)  // left transparent: the sky shows through
-    public static let wanderFrom = 150, wanderTo = 860  // Pix's center while wandering
+    // The window, right beside the desk
+    public static let windowPane = CGRect(x: 435, y: 3, width: 240, height: 18)  // left transparent: the sky shows through
+    public static let wanderFrom = 460, wanderTo = 650  // Pix's center while wandering
 
     // MARK: Props — every thing standing in the Room, stamped into its strip by the art generator.
     // Draw your own as Art/props/<name>.png: it replaces every Prop of that name, at the same place.
@@ -55,26 +55,26 @@ public enum Art {
         public let y: Int?     // top edge; nil stands the Prop on the floor
     }
     public static let props: [Prop] = [
-        Prop(name: "bookcase", strip: "desk", x: 120, y: nil),
-        Prop(name: "shelf", strip: "desk", x: 258, y: 3),
-        Prop(name: "print", strip: "desk", x: 342, y: 5),
-        Prop(name: "plant", strip: "desk", x: 404, y: nil),
+        Prop(name: "bookcase", strip: "desk", x: 36, y: nil),
+        Prop(name: "couch", strip: "desk", x: Int(couch.minX), y: Int(couch.minY)),
+        Prop(name: "shelf", strip: "desk", x: 150, y: 3),
+        Prop(name: "print", strip: "desk", x: 212, y: 5),
+        Prop(name: "plant", strip: "desk", x: 252, y: nil),
         Prop(name: "desk", strip: "desk", x: Int(desk.minX), y: Int(desk.minY)),
         Prop(name: "chair", strip: "desk", x: seatX - 11, y: nil),
         Prop(name: "monitor", strip: "desk", x: Int(monitors[0].minX) - 1, y: Int(monitors[0].minY) - 1),
         Prop(name: "monitor", strip: "desk", x: Int(monitors[1].minX) - 1, y: Int(monitors[1].minY) - 1),
-        Prop(name: "keyboard", strip: "desk", x: 548, y: 17),
+        Prop(name: "keyboard", strip: "desk", x: 362, y: 17),
         Prop(name: "mug", strip: "desk", x: Int(mug.minX), y: Int(mug.minY)),
-        Prop(name: "lamp", strip: "desk", x: Int(lamp.minX), y: Int(lamp.minY)),
-        Prop(name: "plant", strip: "desk", x: 730, y: nil),
         Prop(name: "coffeemachine", strip: "desk", x: Int(coffeeMachine.minX), y: nil),
+        Prop(name: "lamp", strip: "desk", x: Int(lamp.minX), y: Int(lamp.minY)),
+        Prop(name: "plant", strip: "desk", x: 790, y: nil),
         Prop(name: "cabinet", strip: "desk", x: Int(cabinet.minX), y: Int(cabinet.minY)),
-        Prop(name: "couch", strip: "desk", x: Int(couch.minX), y: Int(couch.minY)),
-        Prop(name: "window", strip: "window", x: Int(windowPane.minX) - 5, y: Int(windowPane.minY) - 2),
-        Prop(name: "cactus", strip: "window", x: Int(windowPane.maxX) - 24, y: 16),
-        Prop(name: "cushion", strip: "window", x: 260, y: nil),
-        Prop(name: "plant", strip: "window", x: 678, y: nil),
-        Prop(name: "books", strip: "window", x: 840, y: nil),
+        Prop(name: "window", strip: "desk", x: Int(windowPane.minX) - 5, y: Int(windowPane.minY) - 2),
+        Prop(name: "cactus", strip: "desk", x: Int(windowPane.maxX) - 24, y: 16),
+        Prop(name: "plant", strip: "desk", x: 700, y: nil),
+        Prop(name: "cushion", strip: "desk", x: 876, y: nil),
+        Prop(name: "books", strip: "desk", x: 900, y: nil),
     ]
     /// Every plant in the Room, in the order of the cells in plant-thirsty.png: that sheet has one plant-sized cell for
     /// each, the bare Room behind it with the plant drooping, shown over the plant while it is thirsty.
@@ -92,7 +92,7 @@ public enum Art {
         "cabinet": cabinet.size,  // the record spins at turntable
         "plant": plant,           // Pix waters it from either side of its middle
     ]
-    public static let desk = CGRect(x: 476, y: 19, width: 116, height: 8)  // Pix sits at it; the keyboard and mug stand on it
+    public static let desk = CGRect(x: 290, y: 19, width: 116, height: 8)  // Pix sits at it; the keyboard and mug stand on it
 
     // MARK: The day's Occasion Props — occasion-<occasion>.png: one occasionProp × occasionProp cell per Perch, in Perch order.
     // On an Occasion's day Pix places one on each Perch, left to right; Halloween's season Props never cover a Perch.
@@ -100,10 +100,10 @@ public enum Art {
     public static let occasionProp = 12
     /// Each Perch's cell, its top-left within the strip; a cell stays inside its strip.
     public static let perches: [(strip: String, x: Int, y: Int)] = [
-        ("desk", 121, 7),     // on the bookcase
-        ("desk", 280, 3),     // on the shelf
-        ("desk", 822, 18),    // on the record cabinet
-        ("window", 392, 16),  // on the windowsill
+        ("desk", 37, 7),     // on the bookcase
+        ("desk", 172, 3),    // on the shelf
+        ("desk", 832, 18),   // on the record cabinet
+        ("desk", 445, 16),   // on the windowsill
     ]
     public static func occasionPropSheet(_ occasion: String) -> String { "occasion-" + occasion }
 
