@@ -81,7 +81,7 @@ func everySkinThatComesWithPixDrawsEverySheetOfPix(skin: String) {
         .appendingPathComponent(Art.file("plant-thirsty"))
     let source = try #require(CGImageSourceCreateWithURL(file as CFURL, nil))
     let image = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
-    #expect(Art.plantProps.map(\.x) == [404, 730, 678])  // desk, desk, window: the order of the cells
+    #expect(Art.plantProps.map(\.x) == [252, 790, 700])  // left of the desk, right of the desk, window: the order of the cells
     #expect(image.width == Art.plantProps.count * Int(Art.plant.width))
     #expect(image.height == Int(Art.plant.height))
 }

@@ -193,15 +193,16 @@ private func isGlint(_ layer: CALayer) -> Bool { layer.bounds.size == CGSize(wid
 }
 
 @MainActor
-@Test func aWalkBackFromAnotherStripScrollsTheRoomToIt() {
+@Test func aWalkBackWithinTheRoomNeverScrollsIt() {
     let waits = PlaybackWaits()
     let (playback, world) = playing(waits, at: .window)
     let geometry = RoomGeometry(barWidth: CGFloat(Art.stripWidth))
     playback.run(.walkBack(to: .desk))
-    let slide = world.animation(forKey: "slide-position.x") as? CABasicAnimation
-    #expect(slide?.toValue as? CGFloat == geometry.scroll(for: .desk))
-    #expect(slide?.duration == playback.pix.animation(forKey: "slide-position.x")?.duration)
+    let slide = playback.pix.animation(forKey: "slide-position.x") as? CABasicAnimation
+    #expect(slide?.toValue as? CGFloat == geometry.rest(at: .desk).x)
+    #expect(world.animation(forKey: "slide-position.x") == nil)
     #expect(world.position.x == geometry.scroll(for: .desk))
+    withExtendedLifetime(world) {}
 }
 
 @MainActor
@@ -215,7 +216,7 @@ private func isGlint(_ layer: CALayer) -> Bool { layer.bounds.size == CGSize(wid
 }
 
 @MainActor
-@Test func theTourWalkToTheWindowPerchScrollsTheRoomToTheWindowStrip() {
+@Test func theTourWalkToTheWindowPerchKeepsTheRoomStill() {
     let waits = PlaybackWaits()
     let (playback, world) = playing(waits, at: .desk)
     let geometry = RoomGeometry(barWidth: CGFloat(Art.stripWidth))
@@ -223,6 +224,7 @@ private func isGlint(_ layer: CALayer) -> Bool { layer.bounds.size == CGSize(wid
     let stand = geometry.occasionStand(perch: 3, from: geometry.rest(at: .desk).x)
     let slide = playback.pix.animation(forKey: "slide-position.x") as? CABasicAnimation
     #expect(slide?.toValue as? CGFloat == stand.x)
+    #expect(world.animation(forKey: "slide-position.x") == nil)
     #expect(world.position.x == geometry.scroll(toStripAt: stand.x))
     #expect(playback.step == .tourWalk(perch: 3))
 }
@@ -248,14 +250,17 @@ private func isGlint(_ layer: CALayer) -> Bool { layer.bounds.size == CGSize(wid
 }
 
 @MainActor
-@Test func aWalkOnTheDeskStripRecoversTheRoomAfterACrossStripWalkWasCutShort() {
+@Test func aWalkCutShortByAnotherWalkHeadsForTheNewSpot() {
     let waits = PlaybackWaits()
     let (playback, world) = playing(waits, at: .desk)
     let geometry = RoomGeometry(barWidth: CGFloat(Art.stripWidth))
-    playback.run(.walk(to: .window))  // the Room is now headed for the window strip
-    playback.pix.position.x = geometry.rest(at: .desk).x  // cut short while Pix is still on the desk strip
+    playback.run(.walk(to: .window))
+    playback.pix.position.x = geometry.rest(at: .desk).x  // cut short at the desk
     playback.run(.walk(to: .couch))
+    let slide = playback.pix.animation(forKey: "slide-position.x") as? CABasicAnimation
+    #expect(slide?.toValue as? CGFloat == geometry.rest(at: .couch).x)
     #expect(world.position.x == geometry.scroll(for: .couch))
+    withExtendedLifetime(world) {}
 }
 
 @MainActor
@@ -276,21 +281,20 @@ private func isGlint(_ layer: CALayer) -> Bool { layer.bounds.size == CGSize(wid
 }
 
 @MainActor
-@Test func theTourWalkToTheWindowPerchBringsTheWindowsSkyLifeIntoView() {
+@Test func theWindowsSkyLifeStaysOnInTheSingleRoomView() {
     let waits = PlaybackWaits()
     let (playback, world) = playing(waits, at: .desk)
     var shown: [Bool] = []
     playback.showSkyLife = { shown.append($0) }
-    playback.run(.tourWalk(perch: 0))  // the bookcase, on the desk strip
-    #expect(shown.isEmpty)
-    playback.run(.tourWalk(perch: 3))  // the windowsill
-    #expect(shown == [true])
+    playback.run(.idle(.desk, .content))
+    playback.run(.tourWalk(perch: 0))
+    #expect(shown == [true, true])  // never hidden: the window is always in view
     withExtendedLifetime(world) {}
 }
 
 /// What lets OccasionDrawings shine only the glows in view.
 @MainActor
-@Test func playbackSaysWhereTheRoomRestsScrolledToAndNilWhileItScrolls() {
+@Test func playbackSaysWhereTheRoomRestsWithoutEverScrolling() {
     let waits = PlaybackWaits()
     let (playback, world) = playing(waits, at: .desk)
     let geometry = RoomGeometry(barWidth: CGFloat(Art.stripWidth))
@@ -299,7 +303,7 @@ private func isGlint(_ layer: CALayer) -> Bool { layer.bounds.size == CGSize(wid
     playback.run(.pastime(.gaze))  // found at the window: no walk there
     #expect(scrolls == [geometry.scroll(for: .window)])
     playback.run(.walk(to: .desk))
-    #expect(scrolls == [geometry.scroll(for: .window), nil])
+    #expect(scrolls == [geometry.scroll(for: .window)])  // no scroll on the way
     playback.run(.idle(.desk, .content))
     #expect(scrolls.last == geometry.scroll(for: .desk))
     withExtendedLifetime(world) {}

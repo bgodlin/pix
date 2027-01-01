@@ -67,7 +67,7 @@ final class RoomSky {
     func build(in world: CALayer, geometry: RoomGeometry) {
         skyBox.name = "skyBox"
         skyLife.name = "skyLife"
-        skyBox.frame = geometry.rect(Art.windowPane, on: "window")
+        skyBox.frame = geometry.rect(Art.windowPane, on: "desk")
         skyBox.masksToBounds = true
         sky.frame = skyBox.bounds
         skyLife.frame = skyBox.bounds

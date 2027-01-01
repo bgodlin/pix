@@ -187,6 +187,11 @@ final class TickerWaits {
                                       ticker: waits.ticker)
     composition.build(in: CALayer(), geometry: RoomGeometry(barWidth: CGFloat(Art.stripWidth)),
                       room: Room(spot: .couch, activity: .other, mood: .content, fps: 12))
+    // The window's sky is always alive in the single-view Room: take it off the ticker so only the couch's own schedules remain.
+    let life = composition.world?.sublayers?.first { $0.name == "skyBox" }?.sublayers?.first { $0.name == "skyLife" }
+    for layer in life?.sublayers ?? [] {
+        for name in ["sky", "bulb", "burst", "flap", "fly"] { waits.ticker.remove(Ticker.key(name, for: layer)) }
+    }
     waits.ticker.remove("restingBody")  // the couch's own loops (tested in RestingLooksTests) would add waits of their own
     waits.ticker.remove("tv")
     for _ in 0..<2 { waits.fire() }  // the breath at 1.5 s, then the breath and the blink's shut eyes together at 3 s

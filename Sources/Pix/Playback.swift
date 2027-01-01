@@ -190,7 +190,7 @@ final class Playback {
             walk(.errand(to: geometry.rest(at: spot).x))
         case .tourWalk(let perch):
             log.info("tour walk: \(perch)")
-            if Art.perches[perch].strip == Art.spot(.window).strip { showSkyLife(true) }  // the window comes into view, as on a walk to it
+            showSkyLife(true)  // the window is always in view: one Room strip
             walk(.errand(to: geometry.occasionStand(perch: perch, from: pix.position.x).x))
         case .placeOccasionProp(let perch):  // already at the Perch, on the side it came from
             log.info("place occasion prop: \(perch)")
@@ -236,7 +236,7 @@ final class Playback {
             apply(RestLook(spot: .couch, mood: .sleepy), at: .couch)  // the TV's glow and the 💤
         } else {
             resetRestingEffects()
-            showSkyLife(pastime == .gaze)
+            showSkyLife(true)  // the window is always in view: one Room strip
         }
         rest(pastime.body, speedUp: 1)  // loops on the ticker until a body takes over
         breathe(true)
@@ -250,7 +250,7 @@ final class Playback {
         clearAmbient()
         withoutAnimation { faceGlow.isHidden = !look.faceGlows }
         if spot == .couch { tvLight() } else { stopTVLight() }
-        showSkyLife(spot == .window)
+        showSkyLife(true)  // the window is always in view: one Room strip
         if let world { onScroll(world.position.x) }
         for particle in look.particles {
             ambient += particle == "zzz" ? Particles.draw(particle, count: 2, every: 3.5, from: besideHead, in: pix, rise: 10, life: 2.5, ticker: ticker, art: art)
@@ -307,7 +307,7 @@ final class Playback {
         look(-1)
         after(0.5, token: mine) { [weak self] in
             guard let self else { return }
-            let facing = pix.position.x < (geometry.stripX("window") + CGFloat(Art.stripWidth) / 2) ? CATransform3DIdentity : facingLeft
+            let facing = pix.position.x < (geometry.stripX("desk") + CGFloat(Art.stripWidth) / 2) ? CATransform3DIdentity : facingLeft
             withoutAnimation { pix.transform = facing }
             look(0)
             transaction(token: mine, then: { [weak self] in
@@ -363,7 +363,7 @@ final class Playback {
         switch kind {
         case .spot(let spot):
             resetRestingEffects()
-            if spot == .window { showSkyLife(true) }  // the window comes into view during the walk
+            showSkyLife(true)  // the window is always in view: one Room strip
             toX = geometry.rest(at: spot).x
             duration = geometry.walkDuration(from: fromX, to: toX)
 
