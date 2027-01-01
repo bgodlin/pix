@@ -69,12 +69,14 @@ public struct Room: Equatable, Sendable {
     public var fps: Int
     /// The user's AI agent is at work: Pix types along at the desk, twice as fast.
     public var agentWorking: Bool
+    /// The user's AI agent is waiting for them: Pix holds the ASKING `!` over its head.
+    public var agentWaiting: Bool
     /// The Mac is running hot: Pix steams.
     public var hot: Bool
     /// A Focus session is running. The Mood can't say so: a hot Mac makes Pix grumpy even while focusing.
     public var focusing: Bool
-    public init(spot: Spot, activity: Activity, mood: Mood, fps: Int, agentWorking: Bool = false, hot: Bool = false, focusing: Bool = false) {
-        (self.spot, self.activity, self.mood, self.fps, self.agentWorking, self.hot, self.focusing) = (spot, activity, mood, fps, agentWorking, hot, focusing)
+    public init(spot: Spot, activity: Activity, mood: Mood, fps: Int, agentWorking: Bool = false, agentWaiting: Bool = false, hot: Bool = false, focusing: Bool = false) {
+        (self.spot, self.activity, self.mood, self.fps, self.agentWorking, self.agentWaiting, self.hot, self.focusing) = (spot, activity, mood, fps, agentWorking, agentWaiting, hot, focusing)
     }
 
     /// The cap for endless motion, on the charger too: every step redraws the whole Touch Bar. At the window something is
@@ -303,6 +305,8 @@ public struct Controller {
     private var focusUntil: Date?
     /// When each working Agent last said so, by its ID (nil: the nameless Agent). In memory only, never in the Memory.
     private var workingAgents: [String?: Date] = [:]
+    /// When each waiting Agent asked for the user, by its ID. Unaffected by `workingAgents`: one can work while another waits.
+    private var waitingAgents: [String?: Date] = [:]
     /// The Mac is running hot.
     private var hot = false
     /// What Pix remembers of the user's days.
@@ -327,7 +331,7 @@ public struct Controller {
         let atDesk = (focusUntil != nil || !workingAgents.isEmpty) && activity != .meeting
         // Hot, Pix slows to the fewest frames, to help the Mac cool down.
         return Room(spot: atDesk ? .desk : Spot(for: activity), activity: activity, mood: mood, fps: hot ? min(6, power.fps) : power.fps,
-                    agentWorking: !workingAgents.isEmpty, hot: hot, focusing: focusUntil != nil)
+                    agentWorking: !workingAgents.isEmpty, agentWaiting: !waitingAgents.isEmpty, hot: hot, focusing: focusUntil != nil)
     }
 
     /// Whole minutes left in the Focus session (rounded up), or nil when there's none.
@@ -490,6 +494,7 @@ public struct Controller {
         case .unlocked: isLocked = false
         case .clockTick:
             workingAgents = workingAgents.filter { time.timeIntervalSince($0.value) < Rules.agentQuietAfter }
+            waitingAgents = waitingAgents.filter { time.timeIntervalSince($0.value) < Rules.agentQuietAfter }
             if let until = focusUntil, time >= until {
                 focusUntil = nil
                 memory.finishedFocus()
@@ -514,6 +519,7 @@ public struct Controller {
             wardrobe.choose(chosen, memory: memory)
         case .agent(let state, let agent):
             workingAgents[agent] = state == .working ? time : nil
+            waitingAgents[agent] = state == .waiting ? time : nil
             switch state {
             case .working: return nil
             case .waiting: return .agentAsks

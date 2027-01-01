@@ -149,6 +149,7 @@ final class Playback {
         if stopStrolling() { withoutAnimation { pix.position.y = px(Art.floor) } }
         look(0)
         emote.removeAllAnimations()
+        withoutAnimation { emote.opacity = 0 }
         momentParticles.forEach { $0.removeFromSuperlayer() }
         momentParticles = []
         return token
@@ -261,6 +262,7 @@ final class Playback {
             ambient += spinningRecord(record)
             ambient += Particles.draw("note", count: 3, every: 2.4, from: CGPoint(x: record.midX, y: record.maxY), in: world, rise: 10, ticker: ticker, art: art)
         }
+        if look.agentWaiting { holdEmote("exclaim") } else { withoutAnimation { emote.opacity = 0 } }
         if look.body == "type" {
             type(speedUp: look.speedUp, agentWorking: look.agentWorking)
         } else if let body = look.body {
@@ -648,6 +650,15 @@ final class Playback {
         pop.duration = duration
         pop.preferredFrameRateRange = frameRange
         emote.add(pop, forKey: "emote")
+    }
+
+    /// Holds an Emote over Pix's head without fading, until a Look without `agentWaiting` clears it.
+    private func holdEmote(_ name: String) {
+        emote.removeAnimation(forKey: "emote")
+        withoutAnimation {
+            emote.contentsRect = emoteSlot(name)
+            emote.opacity = 1
+        }
     }
 
     // MARK: - Using the Room

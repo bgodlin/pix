@@ -25,6 +25,7 @@ private final class RestScene {
 
     var body: CALayer { playback.pix.sublayers![0] }
     var glow: CALayer { playback.pix.sublayers![2] }
+    var emote: CALayer { playback.pix.sublayers![4] }
     var frames: Int { Int((1 / body.contentsRect.width).rounded()) }
     var frame: Int { Int((body.contentsRect.minX / body.contentsRect.width).rounded()) }
     var glints: [CALayer] { world.sublayers!.filter { $0.bounds.size == CGSize(width: 1, height: 1) && $0.backgroundColor != nil } }
@@ -198,5 +199,31 @@ func aMomentAtTheseSpotsPlaysOnCoreAnimationCompletesAndThenTheRestingLookComesB
     var frames = Set<Int>()
     scene.run(until: start + 3) { _ in frames.insert(scene.frame) }
     #expect(frames.count == scene.frames, "the whole sheet again")
+    scene.playback.stop()
+}
+
+@MainActor
+@Test func aWaitingAgentHoldsTheExclaimEmoteSteadyUntilItsLookClears() {
+    let scene = RestScene(.desk)
+    let emote = scene.emote
+    #expect(emote.opacity == 0)
+    scene.playback.run(.relook(.desk, RestLook(spot: .desk, mood: .content, agentWaiting: true)))
+    #expect(emote.opacity == 1 && emote.contentsRect == emoteSlot("exclaim") && emote.animation(forKey: "emote") == nil)
+    scene.run(until: 10)
+    #expect(emote.opacity == 1 && emote.animation(forKey: "emote") == nil)
+    scene.playback.run(.relook(.desk, RestLook(spot: .desk, mood: .content)))
+    #expect(emote.opacity == 0)
+    scene.playback.stop()
+}
+
+@MainActor
+@Test func aMomentDuringTheWaitFadesItsOwnEmoteAndTheWaitComesBackAfter() {
+    let scene = RestScene(.desk)
+    let emote = scene.emote
+    scene.playback.run(.relook(.desk, RestLook(spot: .desk, mood: .content, agentWaiting: true)))
+    scene.playback.run(.moment(.reaction(.shh)))  // an exclaim Emote of its own
+    #expect(emote.opacity == 0 && emote.animation(forKey: "emote") != nil)
+    scene.playback.run(.idle(.desk, RestLook(spot: .desk, mood: .content, agentWaiting: true)))
+    #expect(emote.opacity == 1 && emote.animation(forKey: "emote") == nil && emote.contentsRect == emoteSlot("exclaim"))
     scene.playback.stop()
 }

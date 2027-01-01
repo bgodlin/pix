@@ -89,6 +89,12 @@ func atRestEachSpotHasItsBody(spot: Spot, body: String) {
     #expect(RestLook(spot: .desk, mood: .content, agentWorking: true).speedUp == 2)
 }
 
+@Test func aRestingLookCarriesTheWaitingAgent() {
+    #expect(!RestLook(spot: .desk, mood: .content).agentWaiting)
+    #expect(RestLook(spot: .desk, mood: .content, agentWaiting: true).agentWaiting)
+    #expect(RestLook(spot: .window, mood: .content, agentWaiting: true).agentWaiting)
+}
+
 @Test(arguments: [(Spot.desk, true), (.call, true), (.couch, true), (.musicCorner, false), (.window, false)])
 func theFaceGlowsWhereAScreenLightsIt(spot: Spot, glows: Bool) {
     #expect(RestLook(spot: spot, mood: .content).faceGlows == glows)

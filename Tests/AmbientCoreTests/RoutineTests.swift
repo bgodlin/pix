@@ -752,3 +752,19 @@ func aMomentThatCutsAnErrandShortIsFollowedByAWalkHomeNotAJump(leg: Int) {
     #expect(routine.handle(.roomChanged(room), at: at(12, 0, 1)) == nil)
     #expect(routine.handle(.finished, at: at(12, 0, 5)) == .idle(.desk, RestLook(spot: .desk, mood: room.mood, agentWorking: true)))
 }
+
+@Test func anAgentWaitingRefreshesTheLookUntilItReportsAgain() {
+    var routine = started(at: .desk)
+    var room = scene(.desk)
+    room.agentWaiting = true
+    #expect(routine.handle(.roomChanged(room), at: at(12, 0, 10)) == .relook(.desk, RestLook(spot: .desk, mood: room.mood, agentWaiting: true)))
+    room.agentWaiting = false
+    #expect(routine.handle(.roomChanged(room), at: at(12, 0, 20)) == .relook(room.mood, at: .desk))
+}
+
+@Test func aWaitingAgentAtTheWindowCarriesIntoTheStrollLook() {
+    var routine = started(at: .window)
+    var room = scene(.window)
+    room.agentWaiting = true
+    #expect(routine.handle(.roomChanged(room), at: at(12, 0, 10)) == .relook(.window, RestLook(spot: .window, mood: room.mood, agentWaiting: true)))
+}

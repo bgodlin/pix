@@ -44,10 +44,12 @@ public struct RestLook: Equatable, Sendable {
     public var body: String?
     public var speedUp: Double
     public var agentWorking: Bool
+    /// An Agent is waiting for the user: the ASKING `!` stays over Pix's head until it reports again.
+    public var agentWaiting: Bool
     public var faceGlows: Bool
     public var particles: [String]
 
-    public init(spot: Spot, mood: Mood, agentWorking: Bool = false, hot: Bool = false) {
+    public init(spot: Spot, mood: Mood, agentWorking: Bool = false, agentWaiting: Bool = false, hot: Bool = false) {
         self.mood = mood
         body = switch spot {
         case .desk: "type"
@@ -57,6 +59,7 @@ public struct RestLook: Equatable, Sendable {
         case .window: nil
         }
         self.agentWorking = spot == .desk && agentWorking
+        self.agentWaiting = agentWaiting
         speedUp = self.agentWorking ? 2 : 1  // typing along with the user's Agents
         faceGlows = spot == .desk || spot == .call || spot == .couch
         particles = (mood == .sleepy ? ["zzz"] : []) + (hot ? ["steam"] : [])  // the Mac runs hot
