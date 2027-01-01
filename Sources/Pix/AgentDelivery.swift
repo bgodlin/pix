@@ -13,9 +13,22 @@ final class AgentDelivery {
 
     func receive(_ urls: [URL]) {
         guard !forward(urls) else { return }
-        for report in urls.compactMap(AgentReport.init(url:)) {
-            let event = Event.agent(report.state, agent: report.agent)
+        for url in urls {
+            guard let event = Self.event(for: url) else { continue }
             if let send { send(event) } else { pending.append(event) }
+        }
+    }
+
+    /// An Agent's report, or one of the fixed pix:// commands; nil for anything else.
+    private static func event(for url: URL) -> Event? {
+        if let report = AgentReport(url: url) { return .agent(report.state, agent: report.agent) }
+        switch PixLink(url: url) {
+        case .pet: return .pixPetted
+        case .startFocus: return .startFocus
+        case .stopFocus: return .stopFocus
+        case .hide: return .hidePix
+        case .show: return .showPix
+        case nil: return nil
         }
     }
 
