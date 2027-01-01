@@ -23,6 +23,16 @@ private final class DeskScene {
             ticker: waits.ticker, timeZone: zone, art: ArtFiles(classicFolder: repoArt), rhythm: TypingRhythm(random: { 0 }))
         composition.build(in: CALayer(), geometry: RoomGeometry(barWidth: CGFloat(Art.stripWidth)),
                           room: Room(spot: .desk, activity: .other, mood: .content, fps: fps, agentWorking: agentWorking))
+        silenceSky()
+    }
+
+    /// The window's sky is always alive in the single-view Room: take its drawings off the ticker so this scene measures
+    /// only the desk's own schedules.
+    private func silenceSky() {
+        let life = composition.world?.sublayers?.first { $0.name == "skyBox" }?.sublayers?.first { $0.name == "skyLife" }
+        for layer in life?.sublayers ?? [] {
+            for name in ["sky", "bulb", "burst", "flap", "fly"] { waits.ticker.remove(Ticker.key(name, for: layer)) }
+        }
     }
 
     var body: CALayer { composition.pix.sublayers![0] }
