@@ -1,0 +1,27 @@
+name: Build app artifact
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch or ref to build
+        default: main
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - run: scripts/test.sh
+      - run: scripts/build-app.sh --bundle
+      - run: ditto -c -k --keepParent build/Pix.app "Pix-${GITHUB_SHA::7}.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pix-app-${{ inputs.ref }}
+          path: Pix-*.zip
