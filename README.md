@@ -103,6 +103,14 @@ open -g "pix://agent/<state>?session=<optional-id>"
 # States: working | waiting | done | failed
 ```
 
+Pix also takes a few fixed commands, for scripts, cron jobs or Shortcuts:
+
+```sh
+open -g "pix://pet"
+open -g "pix://focus/start"   # or pix://focus/stop
+open -g "pix://hide"          # or pix://show
+```
+
 <details>
 <summary><strong>Claude Code Setup</strong> (click to expand)</summary>
 

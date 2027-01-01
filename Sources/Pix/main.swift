@@ -98,7 +98,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func pixButtonTapped() { send(.pixButtonTapped) }
 
-    /// pix://agent/working, …/waiting, …/done or …/failed, from an Agent's hooks. Anything else is ignored.
+    /// pix://agent/<state> from an Agent's hooks, or a pix:// command (pet, focus/start, focus/stop, hide, show). Anything else is ignored.
     func application(_ application: NSApplication, open urls: [URL]) { agentDelivery.receive(urls) }
 
     private func forwardToOther(_ urls: [URL]) -> Bool {

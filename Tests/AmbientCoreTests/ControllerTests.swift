@@ -899,6 +899,20 @@ func anyOtherLinkIsIgnored(link: String) {
     #expect(AgentReport(url: URL(string: "pix://agent/working?session=" + id)!)?.agent == id)
 }
 
+// MARK: - pix:// commands
+
+@Test(arguments: [("pix://pet", PixLink.pet), ("pix://focus/start", .startFocus), ("pix://focus/stop", .stopFocus),
+                   ("PIX://Hide", .hide), ("pix://show", .show)])
+func commandLinksNameTheCommand(link: String, command: PixLink) {
+    #expect(PixLink(url: URL(string: link)!) == command)
+}
+
+@Test(arguments: ["pix://focus", "pix://focus/pause", "pix://pet/extra", "pix://hide?session=1", "pix://pet#x",
+                  "pix://unknown", "https://pet", "pix://agent/working"])
+func anyOtherCommandLinkIsIgnored(link: String) {
+    #expect(PixLink(url: URL(string: link)!) == nil)
+}
+
 @Test func whileTheAgentWorksPixTypesAlongAtTheDeskThenCheersWhenItsDone() {
     var c = launched(in: "com.apple.Safari")
     #expect(c.handle(.agent(.working), at: at(12, 1)) == nil)

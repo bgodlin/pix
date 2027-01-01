@@ -21,6 +21,26 @@ import AmbientCore
 }
 
 @MainActor
+@Test func agentDeliveryMapsCommandLinksToTheirEvents() {
+    let delivery = AgentDelivery(forward: { _ in false })
+    delivery.receive(["pix://pet", "pix://focus/start", "pix://focus/stop", "pix://hide", "pix://show", "pix://nope"].map { URL(string: $0)! })
+    var seen: [String] = []
+    delivery.start { seen.append(command(for: $0)) }
+    #expect(seen == ["pet", "focus/start", "focus/stop", "hide", "show"])
+}
+
+private func command(for event: Event) -> String {
+    switch event {
+    case .pixPetted: "pet"
+    case .startFocus: "focus/start"
+    case .stopFocus: "focus/stop"
+    case .hidePix: "hide"
+    case .showPix: "show"
+    default: "other"
+    }
+}
+
+@MainActor
 @Test func agentDeliveryForwardsOriginalLinksWithoutBufferingOrLocalDelivery() {
     var forwarded: [[URL]] = []
     let delivery = AgentDelivery(forward: { forwarded.append($0); return true })

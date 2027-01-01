@@ -108,6 +108,26 @@ public struct AgentReport: Equatable, Sendable {
     private static let idCharacters = Set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_.")
 }
 
+/// A general pix:// link (`pix://pet`, `pix://focus/<start|stop>`, `pix://hide`, `pix://show`): fixed words only,
+/// no free text. Any app can open one.
+public enum PixLink: Equatable, Sendable {
+    case pet, startFocus, stopFocus, hide, show
+
+    /// A pix://pet, …/hide, …/show or pix://focus/<start|stop> link; nil for anything else.
+    public init?(url: URL) {
+        guard url.scheme?.lowercased() == "pix", url.query == nil, url.fragment == nil else { return nil }
+        let rest = url.path.hasPrefix("/") ? String(url.path.dropFirst()) : url.path
+        switch (url.host?.lowercased() ?? "", rest.lowercased()) {
+        case ("pet", ""): self = .pet
+        case ("hide", ""): self = .hide
+        case ("show", ""): self = .show
+        case ("focus", "start"): self = .startFocus
+        case ("focus", "stop"): self = .stopFocus
+        default: return nil
+        }
+    }
+}
+
 public enum Bar: Equatable, Sendable {
     case room(Room)
     case defaultBar
