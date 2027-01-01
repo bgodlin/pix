@@ -3,7 +3,11 @@ import QuartzCore
 import os
 
 private let log = Logger(subsystem: appID, category: "usage")
-private nonisolated(unsafe) let selfTask = mach_task_self_  // compat: Swift 6.2 flags the Darwin global as shared mutable state
+// compat: Swift 6.2 refuses to read the Darwin global `mach_task_self_` from a constant initializer
+private let selfTask: mach_port_t = {
+    guard let sym = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "mach_task_self_") else { return 0 }
+    return sym.assumingMemoryBound(to: mach_port_t.self).pointee
+}()
 
 /// Logs this app's own CPU and memory once a minute, when switched on (Settings.usageLog). Read with:
 ///   /usr/bin/log stream --predicate 'subsystem == "io.github.eslamalii.Pix" && category == "usage"'
