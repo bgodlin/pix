@@ -337,7 +337,7 @@ public struct Routine {
     }
 
     private static func restLook(in room: Room) -> RestLook {
-        RestLook(spot: room.spot, mood: room.mood, agentWorking: room.agentWorking, hot: room.hot)
+        RestLook(spot: room.spot, mood: room.mood, agentWorking: room.agentWorking, agentWaiting: room.agentWaiting, hot: room.hot)
     }
 
     /// What Pix does when nothing else is going on: a waiting Moment, the lamp, the walk from a Pastime, the way home,

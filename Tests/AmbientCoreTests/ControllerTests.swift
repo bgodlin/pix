@@ -866,8 +866,8 @@ func endlessMotionIsCappedOnTheChargerTooAndSlowerAtTheWindow(spot: Spot, fps: I
 
 // MARK: - The user's AI agent
 
-func agentRoom(_ spot: Spot, _ activity: Activity, _ mood: Mood = .content) -> Bar {
-    .room(Room(spot: spot, activity: activity, mood: mood, fps: 30, agentWorking: true))
+func agentRoom(_ spot: Spot, _ activity: Activity, _ mood: Mood = .content, waiting: Bool = false) -> Bar {
+    .room(Room(spot: spot, activity: activity, mood: mood, fps: 30, agentWorking: true, agentWaiting: waiting))
 }
 
 @Test(arguments: [("pix://agent/working", AgentState.working), ("pix://agent/waiting", .waiting), ("PIX://Agent/Done", .done),
@@ -911,7 +911,7 @@ func anyOtherLinkIsIgnored(link: String) {
     var c = launched(in: "com.microsoft.VSCode")
     c.handle(.agent(.working), at: at(12, 1))
     #expect(c.handle(.agent(.waiting), at: at(12, 2)) == .agentAsks)
-    #expect(c.bar == room(.desk, .coding))
+    #expect(c.bar == .room(Room(spot: .desk, activity: .coding, mood: .content, fps: 30, agentWaiting: true)))
     c.handle(.agent(.working), at: at(12, 3))  // the user answered; back at it
     #expect(c.bar == agentRoom(.desk, .coding))
 }
@@ -943,7 +943,30 @@ func anyOtherLinkIsIgnored(link: String) {
     c.handle(.agent(.working, agent: "a"), at: at(12, 1))
     c.handle(.agent(.working, agent: "b"), at: at(12, 2))
     #expect(c.handle(.agent(.waiting, agent: "a"), at: at(12, 3)) == .agentAsks)
+    #expect(c.bar == agentRoom(.desk, .browsing, waiting: true))
+}
+
+@Test func aWaitingAgentLingersUntilItReportsAgain() {
+    var c = launched(in: "com.apple.Safari")
+    #expect(c.handle(.agent(.waiting), at: at(12, 1)) == .agentAsks)
+    #expect(c.bar == .room(Room(spot: .window, activity: .browsing, mood: .content, fps: 30, agentWaiting: true)))  // waiting doesn't pull Pix to the desk
+    c.handle(.agent(.working), at: at(12, 2))  // the user answered
     #expect(c.bar == agentRoom(.desk, .browsing))
+    c.handle(.agent(.waiting), at: at(12, 3))
+    c.handle(.agent(.done), at: at(12, 4))
+    #expect(c.bar == room(.window, .browsing))
+    c.handle(.agent(.waiting), at: at(12, 5))
+    c.handle(.agent(.failed), at: at(12, 6))
+    #expect(c.bar == room(.window, .browsing))
+}
+
+@Test func aWaitingAgentGoesQuietOnItsOwnTenMinutes() {
+    var c = launched(in: "com.apple.Safari")
+    c.handle(.agent(.waiting), at: at(12, 1))
+    c.handle(.clockTick, at: at(12, 10, 59))
+    #expect(c.bar == .room(Room(spot: .window, activity: .browsing, mood: .content, fps: 30, agentWaiting: true)))
+    c.handle(.clockTick, at: at(12, 11))
+    #expect(c.bar == room(.window, .browsing))
 }
 
 @Test func eachAgentGoesQuietOnItsOwnTenMinutes() {
