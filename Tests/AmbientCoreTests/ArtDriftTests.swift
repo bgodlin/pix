@@ -7,12 +7,12 @@ import Testing
 // an unknown name doesn't fail on the Touch Bar, it just plays at the wrong speed or shows the wrong Emote.
 
 let everyMoment: [Moment] = [Reaction.allCases.map(Moment.reaction), Break.allCases.map(Moment.pause), Greeting.allCases.map { Moment.greeting($0) },
-                             [.charging, .focusStarted, .focusDone, .agentAsks, .agentDone, .agentFailed, .newHat, .overheated]].flatMap { $0 }
+                             [.charging, .lowBattery, .focusStarted, .focusDone, .agentAsks, .agentDone, .agentFailed, .newHat, .overheated]].flatMap { $0 }
 
 /// Adding a Moment or an Errand stops this compiling until it's in the lists above and below.
 private func listed(_ moment: Moment, _ errand: Errand) -> Bool {
     switch moment {
-    case .reaction, .pause, .greeting, .charging, .focusStarted, .focusDone, .agentAsks, .agentDone, .agentFailed, .newHat, .overheated: break
+    case .reaction, .pause, .greeting, .charging, .lowBattery, .focusStarted, .focusDone, .agentAsks, .agentDone, .agentFailed, .newHat, .overheated: break
     }
     switch errand { case .switchLamp, .waterPlant, .refillMug, .admireOccasionProp: return true }
 }

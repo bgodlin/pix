@@ -706,6 +706,17 @@ func onBattery(at level: Int?) -> Power { Power(onBattery: true, lowPowerMode: f
     #expect(c.handle(.powerChanged(onBattery(at: 7)), at: at(12, 3)) == nil)  // nor is the level going down
 }
 
+@Test func droppingToALowBatteryIsAMomentOncePerCrossing() {
+    var c = launched(in: "com.apple.Safari", power: onBattery(at: 21))
+    #expect(c.handle(.powerChanged(onBattery(at: 20)), at: at(12, 1)) == .lowBattery)
+    #expect(c.bar == room(.window, .browsing, .sleepy, fps: 6))
+    #expect(c.handle(.powerChanged(onBattery(at: 19)), at: at(12, 2)) == nil)  // edge-triggered, not every drop
+    #expect(c.handle(.powerChanged(onBattery(at: 21)), at: at(12, 3)) == nil)  // back up is no Moment
+    #expect(c.handle(.powerChanged(onBattery(at: 20)), at: at(12, 4)) == .lowBattery)  // crossing again is a new one
+    var low = launched(in: "com.apple.Safari", power: onBattery(at: 10))
+    #expect(low.handle(.powerChanged(onBattery(at: 9)), at: at(12, 1)) == nil)  // already low at launch
+}
+
 @Test func pluggingInOnTheDefaultBarIsNoMoment() {
     var c = launched(in: "com.apple.Safari", power: onBattery(at: 50))
     c.handle(.tappedElsewhere, at: at(12, 1))

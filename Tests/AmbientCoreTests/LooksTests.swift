@@ -25,6 +25,11 @@ import AmbientCore
     #expect(Art.emotes.contains("bolt"))
 }
 
+@Test func aLowBatteryYawnsWithABoltCaptionedLow() {
+    #expect(Moment.lowBattery.look == MomentLook(body: "yawn", loops: 2, emote: "bolt", caption: Caption(emote: "bolt", word: "LOW")))
+    #expect(Art.emotes.contains("bolt"))
+}
+
 @Test func focusOpensWithFocusAndEndsWithAStretchCaptionedDone() {
     #expect(Moment.focusStarted.look.caption == Caption(emote: "exclaim", word: "FOCUS"))
     #expect(Moment.focusDone.look == MomentLook(body: "stretch", loops: 4, extra: .hearts, caption: Caption(emote: "star", word: "DONE")))
