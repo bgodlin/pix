@@ -3,6 +3,7 @@ import QuartzCore
 import os
 
 private let log = Logger(subsystem: appID, category: "usage")
+private nonisolated(unsafe) let selfTask = mach_task_self_  // compat: Swift 6.2 flags the Darwin global as shared mutable state
 
 /// Logs this app's own CPU and memory once a minute, when switched on (Settings.usageLog). Read with:
 ///   /usr/bin/log stream --predicate 'subsystem == "io.github.eslamalii.Pix" && category == "usage"'
@@ -37,7 +38,7 @@ private func memoryMB() -> Double {
     var count = mach_msg_type_number_t(MemoryLayout<mach_task_basic_info>.size / MemoryLayout<natural_t>.size)
     _ = withUnsafeMutablePointer(to: &info) {
         $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
-            task_info(mach_task_self_, task_flavor_t(MACH_TASK_BASIC_INFO), $0, &count)
+            task_info(selfTask, task_flavor_t(MACH_TASK_BASIC_INFO), $0, &count)
         }
     }
     return Double(info.resident_size) / 1_048_576

@@ -33,7 +33,7 @@ final class SkyCycles {
 
     /// The sky's layers are going: nothing may change them now.
     func clear() {
-        keys.forEach(ticker.remove)
+        for key in keys { ticker.remove(key) }  // compat: `forEach(ticker.remove)` trips Swift 6.2's rethrows check
         keys = []
     }
 }
@@ -190,8 +190,12 @@ final class RoomSky {
             let sway = CGFloat.random(in: -3...3), mid = pane.height / 2
             let duration = Double.random(in: 6...10)
             cycle(flake, every: duration, offset: .random(in: 0...10), samples: 8 * (Int(pane.height) + 2)) { f in
-                let down = f < 0.5 ? (pane.height + 1 + (mid - pane.height - 1) * 2 * f) : (mid + (-1 - mid) * (2 * f - 1))
-                return Appearance(position: CGPoint(x: (x + (f < 0.5 ? sway * 2 * f : sway * (2 - 2 * f))).rounded(), y: down.rounded()), opacity: 1)
+                // compat: split in two, Swift 6.2's type checker gives up on the one-expression form
+                let down: CGFloat = f < 0.5
+                    ? pane.height + 1 + (mid - pane.height - 1) * 2 * f
+                    : mid + (-1 - mid) * (2 * f - 1)
+                let drift: CGFloat = f < 0.5 ? sway * 2 * f : sway * (2 - 2 * f)
+                return Appearance(position: CGPoint(x: (x + drift).rounded(), y: down.rounded()), opacity: 1)
             }
             skyLife.addSublayer(flake)
         }

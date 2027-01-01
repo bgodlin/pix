@@ -1,4 +1,5 @@
 import AppKit
+@preconcurrency import Dispatch  // compat: Swift 6.2 flags `timer` in the nonisolated deinit below
 
 /// The two ways playback waits, finite Core Animation transactions and delayed beats, and the clock the beats are
 /// measured on.
