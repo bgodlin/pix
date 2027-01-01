@@ -133,12 +133,17 @@ final class OccasionDrawings {
         return light
     }
 
-    /// A point of light around `rect`, hidden until shown, its opacity stepping evenly through `values` (a closed loop: the
-    /// last is the first) over a random period, forever, while shown.
+    /// A point of light around `rect`: a soft round glow, brightest at its middle and fading to nothing at the rim (a flat
+    /// square reads as a box around the Prop), hidden until shown, its opacity stepping evenly through `values` (a closed
+    /// loop: the last is the first) over a random period, forever, while shown.
     private func pointOfLight(in rect: CGRect, _ tint: CGColor, _ values: [Double], _ length: ClosedRange<Double>) -> Glow {
-        let light = CALayer()
-        light.frame = rect.insetBy(dx: -1, dy: -1)
-        light.backgroundColor = tint
+        let light = CAGradientLayer()
+        light.type = .radial
+        light.frame = rect.insetBy(dx: -4, dy: -4)
+        light.colors = [tint, tint.copy(alpha: 0) ?? tint]
+        light.locations = [0, 1]
+        light.startPoint = CGPoint(x: 0.5, y: 0.5)
+        light.endPoint = CGPoint(x: 1, y: 0.5)  // radius = half the width, so the fade reaches zero at the rim, not the corners
         light.isHidden = true
         return Glow(layer: light, levels: values.dropLast().map(Float.init), lap: .random(in: length), offset: .random(in: 0...2))
     }
