@@ -92,6 +92,7 @@ extension Moment {
         case .newHat: MomentLook(body: "jump", loops: 3, emote: "star", extra: .hop, caption: Caption(emote: "star", word: "NEW HAT"))
         case .overheated: MomentLook(body: "huff", loops: 3, emote: "steam", extra: .steam, caption: Caption(emote: "steam", word: "HOT"))
         case .charging: MomentLook(body: "jump", loops: 2, emote: "bolt", extra: .hop, caption: Caption(emote: "bolt", word: "CHARGE"))
+        case .lowBattery: MomentLook(body: "yawn", loops: 2, emote: "bolt", caption: Caption(emote: "bolt", word: "LOW"))
         }
     }
 }

@@ -51,6 +51,8 @@ public enum Moment: Equatable, Sendable {
     case greeting(Greeting, after: Pastime? = nil)
     /// The charger went in: Pix perks up.
     case charging
+    /// The battery dropped to low on battery: Pix yawns.
+    case lowBattery
     /// A Focus session began, or ran its full length.
     case focusStarted, focusDone
     /// An Agent needs the user, finished its work, or its turn failed.
@@ -482,8 +484,10 @@ public struct Controller {
         case .hidePix: hidden = true
         case .powerChanged(let newPower):
             let pluggedIn = power.onBattery && !newPower.onBattery
+            let wentLow = power.onBattery && newPower.onBattery && !power.low && newPower.low
             power = newPower
             if pluggedIn { return .charging }
+            if wentLow { return .lowBattery }
         case .screenSlept: asleep = true
         case .screenWoke: asleep = false
         case .locked: isLocked = true
